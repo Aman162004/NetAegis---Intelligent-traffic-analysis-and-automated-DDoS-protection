@@ -21,10 +21,11 @@ load_dotenv()
 # System Configurations
 SLACK_WEBHOOK_URL = os.getenv("SLACK_WEBHOOK_URL", "")
 HMAC_SECRET = b"netaegis_hackathon_secret_key"
-CONFIG_PATH = os.path.join(os.path.dirname(__file__), "../config/alerts.json")
-AUDIT_LOG_PATH = os.path.join(os.path.dirname(__file__), "../config/audit.log")
-PCAP_DIR = os.path.join(os.path.dirname(__file__), "../pcap_captures")
+CONFIG_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../config/alerts.json"))
+AUDIT_LOG_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../config/audit.log"))
+PCAP_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../pcap_captures"))
 
+# Ensure required directories exist on application boot
 os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
 os.makedirs(os.path.dirname(AUDIT_LOG_PATH), exist_ok=True)
 os.makedirs(PCAP_DIR, exist_ok=True)
@@ -79,9 +80,9 @@ def apply_kernel_block(ip_str: str) -> bool:
     try:
         ip_obj = ipaddress.ip_address(ip_str)
         
-        # Safeguard: Prevent loopback/localhost from self-blocking during local hping3 floods
-        if ip_obj.is_loopback or str(ip_obj) == "127.0.0.1":
-            print(f"[*] Safeguard: Loopback IP {ip_str} excluded from kernel ipset DROP.")
+        # Safeguard: Exclude loopback, localhost, and private LAN subnets from kernel DROP
+        if ip_obj.is_loopback or ip_obj.is_private or str(ip_obj) == "127.0.0.1":
+            print(f"[*] Safeguard: Private/Loopback IP {ip_str} excluded from kernel ipset DROP.")
             return False
 
         subprocess.run(["sudo", "ipset", "add", "netaegis_blacklist", str(ip_obj), "timeout", "300", "-exist"], check=True)
@@ -128,7 +129,7 @@ def send_slack_alert(ip: str, attack_type: str):
 async def receive_alert(request: Request, background_tasks: BackgroundTasks, x_netaegis_signature: str = Header(None)):
     global blocked_ips, live_incoming_stream, current_realtime_pps, total_threat_events
     
-    # 1. Strict HMAC Enforcement
+    # Strict HMAC Enforcement
     if not x_netaegis_signature:
         raise HTTPException(status_code=401, detail="Missing Security Signature Header")
         
@@ -143,11 +144,18 @@ async def receive_alert(request: Request, background_tasks: BackgroundTasks, x_n
     ip = data.get("ip")
     attack_type = data.get("type", "Volumetric Flood")
     
+    # Safeguard: Prevent loopback/localhost from being added to blocked_ips state
+    try:
+        if ip in ["127.0.0.1", "localhost"] or ipaddress.ip_address(ip).is_loopback:
+            return {"status": "Ignored", "ip": ip, "reason": "Loopback address protected"}
+    except ValueError:
+        pass
+    
     if ip and not any(b['ip'] == ip for b in blocked_ips):
         total_threat_events += 1
         blocked_ips.append({"ip": ip, "type": attack_type, "timestamp": datetime.now(timezone.utc).strftime("%H:%M:%S")})
         
-        # Offload kernel blocking & alerts to non-blocking background workers
+        # Offload kernel blocking & alerts to background tasks
         background_tasks.add_task(apply_kernel_block, ip)
         background_tasks.add_task(send_slack_alert, ip, attack_type)
         
