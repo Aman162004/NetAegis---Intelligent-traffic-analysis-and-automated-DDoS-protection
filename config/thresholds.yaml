@@ -1,0 +1,69 @@
+detection:
+  window_seconds: 10
+  max_packet_queue: 5000
+  syn_flood:
+    min_syn_packets: 40
+    syn_ack_ratio_threshold: 3.0
+    min_syn_only_ratio: 0.65
+    pps_threshold: 50.0
+  udp_flood:
+    pps_threshold: 60.0
+    bps_threshold: 50000.0
+    ratio_threshold: 0.65
+    amplification_ports: [53, 123, 161, 389, 1900, 11211]
+  icmp_flood:
+    pps_threshold: 30.0
+    ratio_threshold: 0.45
+    large_packet_bytes: 512
+  volumetric:
+    pps_threshold: 120.0
+    bps_threshold: 120000.0
+    spike_multiplier: 2.5
+    min_distributed_sources: 10
+  ewma:
+    alpha: 0.2
+    warmup_windows: 10
+    z_score_threshold: 3.0
+    min_std_dev: 5.0
+
+risk_scoring:
+  weights:
+    syn: 0.25
+    udp: 0.20
+    icmp: 0.15
+    volumetric: 0.20
+    anomaly: 0.20
+  levels:
+    low_max: 24
+    moderate_max: 49
+    high_max: 74
+  incident_risk_threshold: 50
+  dedup_window_seconds: 15
+
+guardian:
+  window_seconds: 10
+  recovery_stable_windows: 3
+  recovery_step_rate: 0.25
+  thresholds:
+    watch: 40.0
+    guarded: 70.0
+    recovery: 30.0
+  dai_weights:
+    alert_pressure: 0.20
+    queue_pressure: 0.20
+    firewall_pressure: 0.20
+    evidence_pressure: 0.15
+    cpu_pressure: 0.15
+    memory_pressure: 0.10
+  budgets:
+    alert_rate_per_sec: 10.0
+    max_alert_queue: 1000
+    firewall_actions_per_sec: 2.0
+    pcap_storage_mb: 500.0
+    cpu_percent: 85.0
+    memory_percent: 85.0
+    max_concurrent_pcap: 1
+    logging_events_per_sec: 50.0
+    websocket_hz_normal: 2.0
+    websocket_hz_watch: 1.0
+    websocket_hz_guarded: 0.5

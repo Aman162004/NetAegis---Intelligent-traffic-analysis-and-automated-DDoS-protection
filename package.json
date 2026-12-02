@@ -1,0 +1,8 @@
+{
+  "name": "netaegis-soc",
+  "private": true,
+  "description": "Local dashboard assets served by NetAegis FastAPI",
+  "scripts": {
+    "check": "node --check dashboard/static/js/api.js && node --check dashboard/static/js/charts.js && node --check dashboard/static/js/dashboard.js"
+  }
+}

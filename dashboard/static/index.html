@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NetAegis | Cyber Security Control Center</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/api.js" defer></script>
+  <script src="/static/js/charts.js" defer></script>
+  <script src="/static/js/dashboard.js" defer></script>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#soc" aria-label="NetAegis dashboard"><span>⬡</span> NetAegis</a>
+    <nav aria-label="Operations">
+      <a href="#soc">SOC Dashboard</a>
+      <a href="#network">Live Network</a>
+      <a href="#detection">Detection Analytics</a>
+      <a href="#guardian">Defense Guardian</a>
+      <a href="#mitigation">Mitigation Control</a>
+      <a href="#incidents">Incident Investigation</a>
+      <a href="#evidence">Evidence Management</a>
+      <a href="#simulation">Simulation Lab</a>
+      <a href="#analytics">Performance Analytics</a>
+      <a href="#settings">System Configuration</a>
+    </nav>
+    <a class="docs" href="/docs">API documentation ↗</a>
+  </aside>
+  <main>
+    <header class="masthead">
+      <div>
+        <h1>NETAEGIS <span>//</span> CYBER SECURITY CONTROL CENTER</h1>
+        <p>ADAPTIVE DDOS DETECTION <b>|</b> ANALYSIS <b>|</b> RESPONSE <b>|</b> PROTECTION</p>
+      </div>
+      <div class="statusbar">
+        <span id="system" class="badge">CONNECTING</span>
+        <span id="mode" class="badge">MODE —</span>
+        <span id="connection" class="badge">WS CONNECTING</span>
+        <span id="detection-status" class="badge">DETECTION —</span>
+        <span id="observation-status" class="badge observation-status" role="status">OBSERVATION · AWAITING DATA</span>
+        <span id="guardian-status" class="badge">GUARDIAN —</span>
+        <time id="clock"></time>
+      </div>
+    </header>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div id="workspace" class="soc">
+      <section class="panel input" data-pages="soc network">
+        <h2>Threat Input Stream</h2>
+        <div class="primary-number"><strong id="pps">—</strong><span>packets / sec</span><canvas id="traffic-spark" aria-label="Recent packet rate"></canvas></div>
+        <dl id="traffic" class="metrics"></dl>
+      </section>
+      <section class="panel classification" data-pages="soc detection">
+        <h2>Threat Classification</h2><div id="classification"></div>
+      </section>
+      <section class="panel diversity" data-pages="soc network">
+        <h2>Attack Origin / Source Diversity</h2><dl id="diversity" class="metrics"></dl><div id="distribution"></div>
+      </section>
+      <section class="panel topology" data-pages="soc network">
+        <h2>Live Network Topology <span id="topology-count"></span></h2>
+        <div class="network-chart" id="network-chart">
+          <canvas id="network-lines" aria-hidden="true"></canvas>
+          <div id="network-nodes"></div>
+          <p class="empty" id="network-empty">Waiting for traffic sources</p>
+        </div>
+        <div class="legend" aria-label="Node states">
+          <span class="normal">Normal</span><span class="authorized">Authorized</span>
+          <span class="suspicious">Suspicious</span><span class="danger">Danger</span><span class="protected">Protected</span>
+        </div>
+        <dl id="node-detail" class="metrics node-detail" aria-live="polite"></dl>
+      </section>
+      <section class="panel protection" data-pages="soc">
+        <h2>System Protection Status</h2><div id="readiness" class="gauges"></div>
+      </section>
+      <section class="panel investigation" data-pages="soc detection">
+        <h2>Threat Investigation</h2><dl id="investigation" class="metrics"></dl>
+      </section>
+      <section class="panel incidents" data-pages="soc incidents">
+        <h2>Incidents</h2>
+        <div class="controls">
+          <label>Filter <select id="incident-filter">
+            <option value="">All incidents</option><option>Critical</option><option>High</option>
+            <option>Medium</option><option>Low</option><option value="Blocked">Rule installed</option><option>Under investigation</option>
+          </select></label>
+          <button type="button" id="previous-incidents" class="expanded-only">Previous</button>
+          <button type="button" id="next-incidents" class="expanded-only">Next</button>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>UTC</th><th>Threat</th><th>Source</th><th>Protocol</th><th>Severity</th><th>Risk</th><th>Action</th><th>Status</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
+      </section>
+      <section class="panel timeline" data-pages="soc network">
+        <h2>Security Event Timeline</h2>
+        <div class="controls">
+          <label>Window <select id="time-window"><option value="60">1 min</option><option value="300">5 min</option><option value="1800">30 min</option><option value="0">Loaded history</option></select></label>
+          <button id="pause-chart" type="button">Pause</button><button id="clear-chart" type="button">Clear</button>
+          <button id="load-history" type="button">Load history</button>
+          <label class="expanded-only">Through <input type="datetime-local" id="history-before"></label>
+        </div>
+        <div class="traffic-chart"><canvas id="traffic-chart" aria-label="Traffic and security events over time" tabindex="0"></canvas></div>
+        <div id="chart-key" class="legend"></div>
+        <output id="chart-tooltip" aria-live="polite">Move over the chart to inspect a sample.</output>
+      </section>
+      <section class="panel resources" data-pages="soc analytics">
+        <h2>System Resources</h2><dl id="resources" class="metrics"></dl>
+      </section>
+      <section class="panel guardian-preview" data-pages="soc">
+        <h2><a href="#guardian">Defense Guardian <small>Adaptive Defense Control ↗</small></a></h2>
+        <div id="guardian-preview"></div>
+      </section>
+      <section class="panel" data-pages="guardian" hidden>
+        <h2>Defense Guardian — Adaptive Defense Control</h2><dl id="guardian-details" class="metrics"></dl>
+        <div class="controls"><button id="recover" type="button">Evaluate recovery</button></div>
+        <h3>DAI components and contributions</h3><div id="dai-components"></div>
+        <h3>Defense budget usage and limits</h3><dl id="budget" class="metrics"></dl>
+        <h3>Decision timeline</h3><div id="decisions"></div>
+      </section>
+      <section class="panel" data-pages="detection" hidden><h2>Statistical Baseline</h2><dl id="ewma" class="metrics"></dl><h3>Individual detector results</h3><div id="detectors"></div></section>
+      <section class="panel" data-pages="mitigation" hidden>
+        <h2>Mitigation Control</h2><dl id="mitigation-metrics" class="metrics"></dl><h3>Tracked rules and decisions</h3><div id="blocks"></div>
+        <h3>Recorded actions</h3><div id="actions"></div>
+        <h3>Evaluate dry-run policy</h3>
+        <form id="preview" class="controls">
+          <label>Source IP <input name="source_ip" required placeholder="198.51.100.77"></label>
+          <label>Risk <input name="risk_score" type="number" min="0" max="100" value="75" required></label>
+          <label>Confidence <input name="confidence" type="number" min="0" max="1" step="0.01" value="0.9" required></label>
+          <button>Evaluate</button>
+        </form><output id="preview-output"></output>
+      </section>
+      <section class="panel" data-pages="incidents evidence" hidden>
+        <h2>Incident Details</h2><div id="incident-detail"><p class="empty">Select an incident to investigate.</p></div>
+      </section>
+      <section class="panel" data-pages="evidence" hidden><h2>Evidence Management</h2><div id="evidence-list"></div></section>
+      <section class="panel" data-pages="simulation" hidden>
+        <h2>Simulation Lab</h2><p id="scenario-description" class="empty"></p>
+        <form id="sim-form" class="controls">
+          <label>Scenario <select id="scenario" name="scenario" required></select></label>
+          <label>Duration (s) <input name="duration_seconds" type="number" min="1" max="60" value="6" required></label>
+          <label>Intensity <input name="intensity" type="number" min="1" max="10" value="2" required></label>
+          <label>Source count <input name="source_count" type="number" min="1" max="200" placeholder="Default"></label>
+          <button id="sim-start">Start simulation</button>
+          <button type="button" data-sim="pause">Pause</button><button type="button" data-sim="resume">Resume</button>
+          <button type="button" data-sim="stop">Stop</button><button type="button" data-sim="reset">Reset</button>
+        </form>
+        <p id="sim-status" aria-live="polite"></p><h3>Experiment summary</h3><dl id="experiment" class="metrics"></dl>
+      </section>
+      <section class="panel" data-pages="analytics" hidden>
+        <h2>Performance Analytics</h2><div id="analytics"></div>
+      </section>
+      <section class="panel" data-pages="settings" hidden>
+        <h2>System Configuration</h2><dl id="settings" class="metrics"></dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

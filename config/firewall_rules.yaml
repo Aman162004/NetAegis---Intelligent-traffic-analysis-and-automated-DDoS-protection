@@ -1,0 +1,33 @@
+firewall:
+  default_mode: dry_run
+  backend: iptables
+  ipset_name: netaegis_blocklist
+  chain_name: NETAEGIS_INPUT
+  default_ttl_seconds: 300
+  extended_ttl_seconds: 900
+  max_ttl_seconds: 3600
+  max_active_blocks: 2048
+  allow_public_interface_rules: false
+  rate_limit:
+    packets_per_second: 50
+    burst: 100
+  mitigation_thresholds:
+    monitor_risk_max: 24
+    alert_risk_min: 25
+    rate_limit_risk_min: 50
+    block_risk_min: 75
+    min_confidence_for_block: 0.70
+    min_event_persistence: 2
+  allowlist:
+    ips:
+      - 127.0.0.1
+      - "::1"
+    cidrs:
+      - 127.0.0.0/8
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
+      - "::1/128"
+      - "fc00::/7"
+      - "fe80::/10"
