@@ -57,4 +57,4 @@ The prior and corrected outputs were retained separately for those checks. Known
 
 The safe runner uses its own database, capture and report directories, server processes and loopback port. It exits 1 when the acceptance matrix contains failures. Exit 1 from the measured reference run reflects the documented detector false positives even though pytest and mathematical reference checks passed.
 
-[Formula inventory](../validation/FORMULA_INVENTORY.md) · [Reference checks](../validation/FORMULA_VALIDATION.md) · [Scenario matrix](../validation/TEST_MATRIX.csv) · [Research evaluation](RESEARCH_EVALUATION.md) · [Security audit](../validation/SECURITY_AUDIT.md) · [Limitations](../validation/LIMITATIONS.md) · [Browser evidence](../validation/browser_results.json) · [Screenshots](../screenshots/) · [Charts](../charts/)
+
